@@ -1,5 +1,3 @@
-"use client";
-
 import { BetterAuthActionButton } from "@/components/auth/better-auth-action-button";
 import { externalAuthClient } from "@/lib/auth/auth-client";
 
@@ -11,7 +9,7 @@ export function SetPasswordButton({ email }: { email: string }) {
       action={() => {
         return externalAuthClient.requestPasswordReset({
           email,
-          redirectTo: "/auth/reset-password",
+          redirectTo: "http://localhost:5173/auth/reset-password",
         });
       }}
     >

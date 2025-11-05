@@ -22,15 +22,54 @@ import { ProfileUpdateForm } from "./_components/profile-update-form";
 import { ChangePasswordForm } from "./_components/change-password-form";
 import { SetPasswordButton } from "./_components/set-password-button";
 import { TwoFactorAuth } from "./_components/two-factor-auth";
-import { PasskeyManagement } from "./_components/passkey-management";
 import { SessionManagement } from "./_components/session-management";
 import { AccountLinking } from "./_components/account-linking";
 import { AccountDeletion } from "./_components/account-deletion";
+import { useEffect, useMemo, useState } from "react";
+
+const pageTabs = [
+  "profile",
+  "security",
+  "sessions",
+  "accounts",
+  "danger",
+] as const;
+type TabKey = (typeof pageTabs)[number];
 
 export default function ProfilePage() {
   const navigate = useNavigate();
-  const { loading, session, accounts, passkeys, sessions, refetch } =
-    useAuthData();
+  const { loading, session, accounts, sessions, refetch } = useAuthData();
+
+  // ---- Initialize selected tab from URL exactly once, then clean the URL
+  const [selectedTab, setSelectedTab] = useState<TabKey>(() => {
+    if (typeof window === "undefined") return "profile";
+    const allowed = new Set(pageTabs);
+    const sp = new URLSearchParams(window.location.search);
+    const t = sp.get("tab");
+    if (t && allowed.has(t as TabKey)) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("tab");
+      window.history.replaceState({}, "", url); // no new history entry
+      return t as TabKey;
+    }
+    return "profile";
+  });
+
+  // ---- Redirect to login only after auth state is known
+  useEffect(() => {
+    if (!loading && !session) {
+      navigate("/auth/login", { replace: true });
+    }
+  }, [loading, session, navigate]);
+
+  const nonCredentialAccounts = useMemo(
+    () => accounts.filter((a: any) => a.providerId !== "credential"),
+    [accounts]
+  );
+  const hasPasswordAccount = useMemo(
+    () => accounts.some((a: any) => a.providerId === "credential"),
+    [accounts]
+  );
 
   if (loading) {
     return (
@@ -40,17 +79,7 @@ export default function ProfilePage() {
     );
   }
 
-  if (!session) {
-    navigate("/auth/login");
-    return null;
-  }
-
-  const nonCredentialAccounts = accounts.filter(
-    (a: any) => a.providerId !== "credential"
-  );
-  const hasPasswordAccount = accounts.some(
-    (a: any) => a.providerId === "credential"
-  );
+  if (!session) return null;
 
   return (
     <div className="max-w-4xl mx-auto my-6 px-4">
@@ -85,7 +114,11 @@ export default function ProfilePage() {
         </div>
       </div>
 
-      <Tabs className="space-y-2" defaultValue="profile">
+      <Tabs
+        className="space-y-2"
+        value={selectedTab}
+        onValueChange={(t) => setSelectedTab(t as TabKey)}
+      >
         <TabsList className="grid w-full grid-cols-5">
           <TabsTrigger value="profile">
             <User />
@@ -169,15 +202,6 @@ export default function ProfilePage() {
                 </CardContent>
               </Card>
             )}
-
-            {/* <Card>
-              <CardHeader>
-                <CardTitle>Passkeys</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <PasskeyManagement passkeys={passkeys} onDone={refetch} />
-              </CardContent>
-            </Card> */}
           </div>
         </TabsContent>
 

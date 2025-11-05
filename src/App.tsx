@@ -7,7 +7,7 @@ import { Toaster } from "sonner";
 
 export function App() {
   const publicPaths = useMemo(
-    () => ["/auth/login", "/auth/reset-password"],
+    () => ["/auth/login", "/auth/reset-password", "/better-auth-error"],
     []
   );
   const isPublic = publicPaths.includes(location.pathname);

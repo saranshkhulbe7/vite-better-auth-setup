@@ -1,5 +1,3 @@
-"use client";
-
 import { BetterAuthActionButton } from "@/components/auth/better-auth-action-button";
 import { Card, CardContent } from "@/components/ui/card";
 import { externalAuthClient } from "@/lib/auth/auth-client";
@@ -9,6 +7,7 @@ import {
   SupportedOAuthProvider,
 } from "@/lib/auth/o-auth-providers";
 import { Plus, Shield, Trash2 } from "lucide-react";
+import { useMemo } from "react";
 
 type Account = {
   id: string;
@@ -24,6 +23,11 @@ export function AccountLinking({
   currentAccounts: Account[];
   onChanged?: () => void;
 }) {
+  const unlinkedAccounts = useMemo(() => {
+    return SUPPORTED_OAUTH_PROVIDERS.filter(
+      (provider) => !currentAccounts.find((acc) => acc.providerId === provider)
+    );
+  }, [currentAccounts]);
   return (
     <div className="space-y-6">
       <div className="space-y-2">
@@ -49,21 +53,20 @@ export function AccountLinking({
         )}
       </div>
 
-      <div className="space-y-2">
-        <h3 className="text-lg font-medium">Link Other Accounts</h3>
-        <div className="grid gap-3">
-          {SUPPORTED_OAUTH_PROVIDERS.filter(
-            (provider) =>
-              !currentAccounts.find((acc) => acc.providerId === provider)
-          ).map((provider) => (
-            <AccountCard
-              key={provider}
-              provider={provider}
-              onChanged={onChanged}
-            />
-          ))}
+      {unlinkedAccounts.length > 0 && (
+        <div className="space-y-2">
+          <h3 className="text-lg font-medium">Link Other Accounts</h3>
+          <div className="grid gap-3">
+            {unlinkedAccounts.map((provider) => (
+              <AccountCard
+                key={provider}
+                provider={provider}
+                onChanged={onChanged}
+              />
+            ))}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
@@ -86,7 +89,7 @@ function AccountCard({
 
   function linkAccount() {
     return externalAuthClient.linkSocial(
-      { provider, callbackURL: "/profile" },
+      { provider, callbackURL: "http://localhost:5173/profile?tab=accounts" },
       { onSuccess: () => onChanged?.() }
     );
   }

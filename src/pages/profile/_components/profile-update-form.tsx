@@ -97,6 +97,7 @@ export function ProfileUpdateForm({
         />
 
         <FormField
+          disabled={true}
           control={form.control}
           name="email"
           render={({ field }) => (

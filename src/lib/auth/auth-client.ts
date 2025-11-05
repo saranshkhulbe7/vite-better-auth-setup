@@ -15,7 +15,6 @@ export const externalAuthClient = createAuthClient({
   baseURL: BASE,
   // ensure cookies flow
   fetchOptions: { credentials: "include" },
-
   plugins: [
     passkeyClient(),
     twoFactorClient({

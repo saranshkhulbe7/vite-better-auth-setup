@@ -1,5 +1,3 @@
-"use client";
-
 import { BetterAuthActionButton } from "@/components/auth/better-auth-action-button";
 import { externalAuthClient } from "@/lib/auth/auth-client";
 import {
@@ -18,7 +16,7 @@ export function SocialAuthButtons() {
         action={() => {
           return externalAuthClient.signIn.social({
             provider,
-            callbackURL: "/",
+            callbackURL: "http://localhost:5173",
           });
         }}
       >

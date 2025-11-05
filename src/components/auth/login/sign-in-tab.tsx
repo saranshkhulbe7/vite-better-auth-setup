@@ -1,5 +1,3 @@
-"use client";
-
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import z from "zod";
@@ -16,9 +14,9 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { Button } from "@/components/ui/button";
 import { LoadingSwap } from "@/components/ui/loading-swap";
 import { externalAuthClient } from "@/lib/auth/auth-client";
-import { useRouter } from "next/navigation";
 import { PasskeyButton } from "./passkey-button";
 import { appToast } from "@/utils/toast";
+import { useNavigate } from "react-router-dom";
 
 const signInSchema = z.object({
   email: z.email().min(1),
@@ -34,7 +32,7 @@ export function SignInTab({
   openEmailVerificationTab: (email: string) => void;
   openForgotPassword: () => void;
 }) {
-  const router = useRouter();
+  const navigate = useNavigate();
   const form = useForm<SignInForm>({
     resolver: zodResolver(signInSchema),
     defaultValues: {
@@ -53,10 +51,12 @@ export function SignInTab({
           if (error.error.code === "EMAIL_NOT_VERIFIED") {
             openEmailVerificationTab(data.email);
           }
+
           appToast.error(error.error.message || "Failed to sign in");
         },
         onSuccess: () => {
-          router.push("/");
+          appToast.success("User logged in");
+          navigate("/");
         },
       }
     );
@@ -117,7 +117,7 @@ export function SignInTab({
           </Button>
         </form>
       </Form>
-      <PasskeyButton />
+      {/* <PasskeyButton /> */}
     </div>
   );
 }

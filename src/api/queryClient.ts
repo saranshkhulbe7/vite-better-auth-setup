@@ -1,3 +1,4 @@
+import { appToast } from "@/utils/toast";
 import { QueryClient, QueryFunctionContext } from "@tanstack/react-query";
 import axios from "axios";
 
@@ -11,12 +12,15 @@ const apiInstance = axios.create({
 apiInstance.interceptors.response.use(
   (response) => response,
   (error) => {
-    // const status = error?.response?.status;
-    // const url = error?.config?.url || "";
-    // const message =
-    //   error?.response?.data?.message || "An unexpected error occurred";
+    const status = error?.response?.status;
+    const url = error?.config?.url || "";
+    const message =
+      error?.response?.data?.message || "An unexpected error occurred";
 
-    // if (!(status === 401 && url.includes(endpoints.profile.me))) {
+    console.log("api error is", error);
+    appToast.error(message);
+
+    // if (!(status === 401)) {
     //   if (
     //     import.meta.env.VITE_MODE !== "production" &&
     //     import.meta.env.VITE_MODE !== "development"

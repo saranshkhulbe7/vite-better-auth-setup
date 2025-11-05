@@ -1,0 +1,220 @@
+import { Link, useNavigate } from "react-router-dom";
+import { useAuthData } from "@/hooks/useAuthData";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  ArrowLeft,
+  Key,
+  LinkIcon,
+  Loader2Icon,
+  Shield,
+  Trash2,
+  User,
+} from "lucide-react";
+import { ProfileUpdateForm } from "./_components/profile-update-form";
+import { ChangePasswordForm } from "./_components/change-password-form";
+import { SetPasswordButton } from "./_components/set-password-button";
+import { TwoFactorAuth } from "./_components/two-factor-auth";
+import { PasskeyManagement } from "./_components/passkey-management";
+import { SessionManagement } from "./_components/session-management";
+import { AccountLinking } from "./_components/account-linking";
+import { AccountDeletion } from "./_components/account-deletion";
+
+export default function ProfilePage() {
+  const navigate = useNavigate();
+  const { loading, session, accounts, passkeys, sessions, refetch } =
+    useAuthData();
+
+  if (loading) {
+    return (
+      <div className="w-full flex justify-center py-16">
+        <Loader2Icon className="size-10 animate-spin" />
+      </div>
+    );
+  }
+
+  if (!session) {
+    navigate("/auth/login");
+    return null;
+  }
+
+  const nonCredentialAccounts = accounts.filter(
+    (a: any) => a.providerId !== "credential"
+  );
+  const hasPasswordAccount = accounts.some(
+    (a: any) => a.providerId === "credential"
+  );
+
+  return (
+    <div className="max-w-4xl mx-auto my-6 px-4">
+      <div className="mb-8">
+        <Link to="/" className="inline-flex items-center mb-6">
+          <ArrowLeft className="size-4 mr-2" />
+          Back to Home
+        </Link>
+        <div className="flex items-center space-x-4">
+          <div className="size-16 bg-muted rounded-full flex items-center justify-center overflow-hidden">
+            {session.user.image ? (
+              <img
+                width={64}
+                height={64}
+                src={session.user.image}
+                alt="User Avatar"
+                className="object-cover"
+              />
+            ) : (
+              <User className="size-8 text-muted-foreground" />
+            )}
+          </div>
+          <div className="flex-1">
+            <div className="flex gap-1 justify-between items-start">
+              <h1 className="text-3xl font-bold">
+                {session.user.name || "User Profile"}
+              </h1>
+              {session.user.role && <Badge>{session.user.role}</Badge>}
+            </div>
+            <p className="text-muted-foreground">{session.user.email}</p>
+          </div>
+        </div>
+      </div>
+
+      <Tabs className="space-y-2" defaultValue="profile">
+        <TabsList className="grid w-full grid-cols-5">
+          <TabsTrigger value="profile">
+            <User />
+            <span className="max-sm:hidden">Profile</span>
+          </TabsTrigger>
+          <TabsTrigger value="security">
+            <Shield />
+            <span className="max-sm:hidden">Security</span>
+          </TabsTrigger>
+          <TabsTrigger value="sessions">
+            <Key />
+            <span className="max-sm:hidden">Sessions</span>
+          </TabsTrigger>
+          <TabsTrigger value="accounts">
+            <LinkIcon />
+            <span className="max-sm:hidden">Accounts</span>
+          </TabsTrigger>
+          <TabsTrigger value="danger">
+            <Trash2 />
+            <span className="max-sm:hidden">Danger</span>
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="profile">
+          <Card>
+            <CardContent>
+              <ProfileUpdateForm
+                user={{
+                  email: session.user.email,
+                  name: session.user.name ?? "",
+                }}
+                onDone={refetch}
+              />
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="security">
+          <div className="space-y-6">
+            {hasPasswordAccount ? (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Change Password</CardTitle>
+                  <CardDescription>
+                    Update your password for improved security.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <ChangePasswordForm onDone={refetch} />
+                </CardContent>
+              </Card>
+            ) : (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Set Password</CardTitle>
+                  <CardDescription>
+                    We will send you a password reset email to set up a
+                    password.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <SetPasswordButton email={session.user.email} />
+                </CardContent>
+              </Card>
+            )}
+
+            {hasPasswordAccount && (
+              <Card>
+                <CardHeader className="flex items-center justify-between gap-2">
+                  <CardTitle>Two-Factor Authentication</CardTitle>
+                  <Badge
+                    variant={
+                      session.user.twoFactorEnabled ? "default" : "secondary"
+                    }
+                  >
+                    {session.user.twoFactorEnabled ? "Enabled" : "Disabled"}
+                  </Badge>
+                </CardHeader>
+                <CardContent>
+                  <TwoFactorAuth isEnabled={!!session.user.twoFactorEnabled} />
+                </CardContent>
+              </Card>
+            )}
+
+            {/* <Card>
+              <CardHeader>
+                <CardTitle>Passkeys</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <PasskeyManagement passkeys={passkeys} onDone={refetch} />
+              </CardContent>
+            </Card> */}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="sessions">
+          <Card>
+            <CardContent>
+              <SessionManagement
+                sessions={sessions}
+                currentSessionToken={session.session.token}
+                onChanged={refetch}
+              />
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="accounts">
+          <Card>
+            <CardContent>
+              <AccountLinking
+                currentAccounts={nonCredentialAccounts}
+                onChanged={refetch}
+              />
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="danger">
+          <Card className="border border-destructive">
+            <CardHeader>
+              <CardTitle className="text-destructive">Danger Zone</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <AccountDeletion />
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}

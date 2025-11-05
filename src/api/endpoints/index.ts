@@ -1,3 +1,3 @@
 export const endpoints = {
-  healthCheck: "/health-check",
+  me: "/api/me",
 };

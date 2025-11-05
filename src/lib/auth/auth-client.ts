@@ -30,26 +30,3 @@ export const externalAuthClient = createAuthClient({
     organizationClient(),
   ],
 });
-
-// Convenience helpers (optional)
-export const ext = {
-  signUpEmail: (data: {
-    name: string;
-    email: string;
-    password: string;
-    favoriteNumber: number;
-    callbackURL?: string;
-  }) =>
-    externalAuthClient.signUp.email(
-      { ...data, callbackURL: data.callbackURL ?? window.location.origin },
-      { onError: (e) => console.error("[EXT signUp]", e) }
-    ),
-
-  signInEmail: (data: { email: string; password: string }) =>
-    externalAuthClient.signIn.email(data, {
-      onError: (e) => console.error("[EXT signIn]", e),
-    }),
-
-  getSession: () => externalAuthClient.getSession(),
-  signOut: () => externalAuthClient.signOut(),
-};

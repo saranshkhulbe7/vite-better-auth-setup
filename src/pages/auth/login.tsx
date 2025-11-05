@@ -1,5 +1,8 @@
 import { EmailVerification } from "@/components/auth/login/email-verification";
+import { ForgotPassword } from "@/components/auth/login/forgot-password";
+import { SignInTab } from "@/components/auth/login/sign-in-tab";
 import { SignUpTab } from "@/components/auth/login/sign-up-tab";
+import { SocialAuthButtons } from "@/components/auth/login/social-auth-buttons";
 import {
   Card,
   CardContent,
@@ -48,16 +51,16 @@ const LoginPage = () => {
             <CardTitle>Sign In</CardTitle>
           </CardHeader>
           <CardContent>
-            {/* <SignInTab
+            <SignInTab
               openEmailVerificationTab={openEmailVerificationTab}
               openForgotPassword={() => setSelectedTab("forgot-password")}
-            /> */}
+            />
           </CardContent>
 
           <Separator />
 
           <CardFooter className="grid grid-cols-2 gap-3">
-            {/* <SocialAuthButtons /> */}
+            <SocialAuthButtons />
           </CardFooter>
         </Card>
       </TabsContent>
@@ -74,7 +77,7 @@ const LoginPage = () => {
           <Separator />
 
           <CardFooter className="grid grid-cols-2 gap-3">
-            {/* <SocialAuthButtons /> */}
+            <SocialAuthButtons />
           </CardFooter>
         </Card>
       </TabsContent>
@@ -96,7 +99,7 @@ const LoginPage = () => {
             <CardTitle>Forgot Password</CardTitle>
           </CardHeader>
           <CardContent>
-            {/* <ForgotPassword openSignInTab={() => setSelectedTab("signin")} /> */}
+            <ForgotPassword openSignInTab={() => setSelectedTab("signin")} />
           </CardContent>
         </Card>
       </TabsContent>

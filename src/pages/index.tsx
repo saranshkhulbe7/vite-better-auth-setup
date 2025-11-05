@@ -1,22 +1,23 @@
+import { endpoints } from "@/api/endpoints";
 import { BetterAuthActionButton } from "@/components/auth/better-auth-action-button";
+import { Button } from "@/components/ui/button";
 import { useApiQuery } from "@/hooks/useApiQuery";
 import { externalAuthClient } from "@/lib/auth/auth-client";
 import { useNavigate } from "react-router-dom";
 
 const IndexPage = () => {
-  const { data } = useApiQuery("/auth/help");
   const navigate = useNavigate();
+  const { data } = useApiQuery(endpoints.me);
+  console.log("data", data);
   return (
-    <p>
-      {data ? JSON.stringify(data?.data?.data ?? undefined, null, 2) : "hello"}
-      <button
+    <div className="flex gap-5 items-center">
+      <Button
         onClick={() => {
-          navigate("/auth/login");
+          navigate("/profile");
         }}
       >
-        login
-      </button>
-
+        Profile
+      </Button>
       <BetterAuthActionButton
         size="lg"
         variant="destructive"
@@ -24,7 +25,7 @@ const IndexPage = () => {
       >
         Sign Out
       </BetterAuthActionButton>
-    </p>
+    </div>
   );
 };
 

@@ -1,5 +1,3 @@
-"use client";
-
 import { externalAuthClient } from "@/lib/auth/auth-client";
 import { UserX } from "lucide-react";
 import { BetterAuthActionButton } from "./better-auth-action-button";

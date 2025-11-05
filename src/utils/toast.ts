@@ -1,6 +1,8 @@
-import toast, { ToastOptions } from "react-hot-toast";
+// src/lib/app-toast.ts
+import { toast } from "sonner";
+import type { ExternalToast } from "sonner";
 
-const DEFAULT_TOAST_OPTIONS: ToastOptions = {
+const DEFAULT_TOAST_OPTIONS: ExternalToast = {
   duration: 3000,
   position: "top-center",
   style: {
@@ -12,17 +14,17 @@ const DEFAULT_TOAST_OPTIONS: ToastOptions = {
 };
 
 export const appToast = {
-  success: (message: string, options?: ToastOptions) =>
+  success: (message: string, options?: ExternalToast) =>
     toast.success(message, { ...DEFAULT_TOAST_OPTIONS, ...options }),
 
-  error: (message: string, options?: ToastOptions) =>
+  error: (message: string, options?: ExternalToast) =>
     toast.error(message, { ...DEFAULT_TOAST_OPTIONS, ...options }),
 
-  info: (message: string, options?: ToastOptions) =>
+  info: (message: string, options?: ExternalToast) =>
     toast(message, { ...DEFAULT_TOAST_OPTIONS, ...options }),
 
-  loading: (message: string, options?: ToastOptions) =>
+  loading: (message: string, options?: ExternalToast) =>
     toast.loading(message, { ...DEFAULT_TOAST_OPTIONS, ...options }),
 
-  dismiss: () => toast.dismiss(), // Dismiss all toasts
+  dismiss: (id?: string | number) => toast.dismiss(id),
 };

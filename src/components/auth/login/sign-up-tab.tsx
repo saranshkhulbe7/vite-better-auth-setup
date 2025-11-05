@@ -1,5 +1,3 @@
-"use client";
-
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import z from "zod";
@@ -16,14 +14,12 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { Button } from "@/components/ui/button";
 import { LoadingSwap } from "@/components/ui/loading-swap";
 import { externalAuthClient } from "@/lib/auth/auth-client";
-import { NumberInput } from "@/components/ui/number-input";
 import { appToast } from "@/utils/toast";
 
 const signUpSchema = z.object({
-  name: z.string().min(1),
-  email: z.email().min(1),
-  password: z.string().min(6),
-  favoriteNumber: z.number().int(),
+  name: z.string().trim().min(1),
+  email: z.email().trim().lowercase().min(1),
+  password: z.string().trim().min(6),
 });
 
 type SignUpForm = z.infer<typeof signUpSchema>;
@@ -98,20 +94,6 @@ export function SignUpTab({
               <FormLabel>Password</FormLabel>
               <FormControl>
                 <PasswordInput {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={form.control}
-          name="favoriteNumber"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Favorite Number</FormLabel>
-              <FormControl>
-                <NumberInput {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

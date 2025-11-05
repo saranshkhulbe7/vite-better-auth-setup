@@ -1,5 +1,3 @@
-"use client";
-
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import z from "zod";
@@ -41,7 +39,7 @@ export function ForgotPassword({
     await externalAuthClient.requestPasswordReset(
       {
         ...data,
-        redirectTo: "/auth/reset-password",
+        redirectTo: "http://localhost:5173/auth/reset-password",
       },
       {
         onError: (error) => {

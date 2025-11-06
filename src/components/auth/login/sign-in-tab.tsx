@@ -117,7 +117,7 @@ export function SignInTab({
           </Button>
         </form>
       </Form>
-      {/* <PasskeyButton /> */}
+      <PasskeyButton />
     </div>
   );
 }

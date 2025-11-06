@@ -1,5 +1,3 @@
-"use client";
-
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import z from "zod";
@@ -65,6 +63,7 @@ export function TwoFactorAuth({ isEnabled }: { isEnabled: boolean }) {
     if ((result as any)?.error) {
       toast.error((result as any).error.message || "Failed to enable 2FA");
     } else {
+      console.log("two factor result data", result);
       setTwoFactorData((result as any).data ?? result);
       form.reset();
     }

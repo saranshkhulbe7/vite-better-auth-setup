@@ -8,7 +8,7 @@ import { useNavigate } from "react-router-dom";
 const IndexPage = () => {
   const navigate = useNavigate();
   const { data } = useApiQuery(endpoints.me);
-  console.log("data", data);
+  console.log("me data", data);
   return (
     <div className="flex gap-5 items-center">
       <Button

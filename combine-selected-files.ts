@@ -2,12 +2,7 @@ import { readFile, writeFile, stat, readdir } from "fs/promises";
 import { join, relative } from "path";
 
 // Specify file or folder paths to combine:
-const filePaths: string[] = [
-  "src/layouts/TwoPane.tsx",
-  "src/pages/polls/create.tsx",
-  "src/components/polling/editors/RewardDetailPanel.tsx",
-  "src/components/polling/editors/RewardsList.tsx",
-];
+const filePaths: string[] = ["src/pages/auth/2fa"];
 const outputFile = "combined.txt";
 
 /**

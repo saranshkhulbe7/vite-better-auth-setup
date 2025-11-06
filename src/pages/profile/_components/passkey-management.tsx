@@ -1,5 +1,3 @@
-"use client";
-
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import z from "zod";
@@ -15,7 +13,6 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { LoadingSwap } from "@/components/ui/loading-swap";
 import { toast } from "sonner";
-import { Passkey } from "better-auth/plugins/passkey";
 import {
   Card,
   CardDescription,
@@ -35,8 +32,16 @@ import {
 import { useState } from "react";
 import { externalAuthClient } from "@/lib/auth/auth-client";
 
+// If you have the Passkey type from your SDK, prefer importing it.
+// Otherwise define a minimal shape used by the UI:
+export type UIPasskey = {
+  id: string;
+  name: string;
+  createdAt: string | Date;
+};
+
 const passkeySchema = z.object({
-  name: z.string().min(1),
+  name: z.string().min(1, "Name is required"),
 });
 
 type PasskeyForm = z.infer<typeof passkeySchema>;
@@ -45,7 +50,7 @@ export function PasskeyManagement({
   passkeys,
   onDone,
 }: {
-  passkeys: Passkey[];
+  passkeys: UIPasskey[];
   onDone?: () => void;
 }) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -57,26 +62,37 @@ export function PasskeyManagement({
   const { isSubmitting } = form.formState;
 
   async function handleAddPasskey(data: PasskeyForm) {
-    await externalAuthClient.passkey.addPasskey(data, {
-      onError: (error) => {
-        toast.error(error.error.message || "Failed to add passkey");
-      },
-      onSuccess: () => {
-        onDone?.();
-        setIsDialogOpen(false);
-      },
-    });
-  }
-  function handleDeletePasskey(passkeyId: string) {
-    return externalAuthClient.passkey.deletePasskey(
-      { id: passkeyId },
-      { onSuccess: () => onDone?.() }
+    await externalAuthClient.passkey.addPasskey(
+      { name: data.name },
+      {
+        onError: (error) => {
+          toast.error(error.error?.message || "Failed to add passkey");
+        },
+        onSuccess: () => {
+          onDone?.();
+          setIsDialogOpen(false);
+        },
+      }
     );
   }
 
+  function handleDeletePasskey(passkeyId: string) {
+    return externalAuthClient.passkey.deletePasskey(
+      { id: passkeyId },
+      {
+        onError: (error) => {
+          toast.error(error.error?.message || "Failed to delete passkey");
+        },
+        onSuccess: () => onDone?.(),
+      }
+    );
+  }
+
+  console.log("passkeys", passkeys);
+
   return (
     <div className="space-y-6">
-      {passkeys.length === 0 ? (
+      {passkeys?.length === 0 ? (
         <Card>
           <CardHeader>
             <CardTitle>No passkeys yet</CardTitle>
@@ -87,7 +103,7 @@ export function PasskeyManagement({
         </Card>
       ) : (
         <div className="space-y-4">
-          {passkeys.map((passkey) => (
+          {passkeys?.map((passkey) => (
             <Card key={passkey.id}>
               <CardHeader className="flex gap-2 items-center justify-between">
                 <div className="space-y-1">
@@ -140,7 +156,7 @@ export function PasskeyManagement({
                   <FormItem>
                     <FormLabel>Name</FormLabel>
                     <FormControl>
-                      <Input {...field} />
+                      <Input {...field} placeholder="e.g. MacBook Touch ID" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

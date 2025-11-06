@@ -15,7 +15,6 @@ import {
   LinkIcon,
   Loader2Icon,
   Shield,
-  Trash2,
   User,
 } from "lucide-react";
 import { ProfileUpdateForm } from "./_components/profile-update-form";
@@ -24,9 +23,10 @@ import { SetPasswordButton } from "./_components/set-password-button";
 import { TwoFactorAuth } from "./_components/two-factor-auth";
 import { SessionManagement } from "./_components/session-management";
 import { AccountLinking } from "./_components/account-linking";
-import { AccountDeletion } from "./_components/account-deletion";
 import { useEffect, useMemo, useState } from "react";
+import { PasskeyManagement } from "./_components/passkey-management";
 
+// ----- Types for this page -----
 const pageTabs = [
   "profile",
   "security",
@@ -36,9 +36,29 @@ const pageTabs = [
 ] as const;
 type TabKey = (typeof pageTabs)[number];
 
+type LinkedAccount = {
+  id: string;
+  providerId: string;
+  accountId: string;
+  createdAt: string | Date;
+};
+
+type ListedSession = {
+  id: string;
+  createdAt: string | Date;
+  lastActiveAt?: string | Date;
+  token: string;
+  device?: string | null;
+  userAgent?: string | null;
+  current?: boolean;
+};
+
 export default function ProfilePage() {
   const navigate = useNavigate();
-  const { loading, session, accounts, sessions, refetch } = useAuthData();
+
+  // 👇 Pull everything, including passkeys, from your existing hook
+  const { loading, session, accounts, sessions, passkeys, refetch } =
+    useAuthData();
 
   // ---- Initialize selected tab from URL exactly once, then clean the URL
   const [selectedTab, setSelectedTab] = useState<TabKey>(() => {
@@ -63,11 +83,15 @@ export default function ProfilePage() {
   }, [loading, session, navigate]);
 
   const nonCredentialAccounts = useMemo(
-    () => accounts.filter((a: any) => a.providerId !== "credential"),
+    () =>
+      (accounts as LinkedAccount[]).filter(
+        (a) => a.providerId !== "credential"
+      ),
     [accounts]
   );
   const hasPasswordAccount = useMemo(
-    () => accounts.some((a: any) => a.providerId === "credential"),
+    () =>
+      (accounts as LinkedAccount[]).some((a) => a.providerId === "credential"),
     [accounts]
   );
 
@@ -119,7 +143,7 @@ export default function ProfilePage() {
         value={selectedTab}
         onValueChange={(t) => setSelectedTab(t as TabKey)}
       >
-        <TabsList className="grid w-full grid-cols-5">
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="profile">
             <User />
             <span className="max-sm:hidden">Profile</span>
@@ -135,10 +159,6 @@ export default function ProfilePage() {
           <TabsTrigger value="accounts">
             <LinkIcon />
             <span className="max-sm:hidden">Accounts</span>
-          </TabsTrigger>
-          <TabsTrigger value="danger">
-            <Trash2 />
-            <span className="max-sm:hidden">Danger</span>
           </TabsTrigger>
         </TabsList>
 
@@ -202,6 +222,19 @@ export default function ProfilePage() {
                 </CardContent>
               </Card>
             )}
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Passkeys</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {/* 👇 Use passkeys from the hook; allow child to trigger refetch */}
+                <PasskeyManagement
+                  passkeys={passkeys as any[]}
+                  onDone={refetch}
+                />
+              </CardContent>
+            </Card>
           </div>
         </TabsContent>
 
@@ -209,7 +242,7 @@ export default function ProfilePage() {
           <Card>
             <CardContent>
               <SessionManagement
-                sessions={sessions}
+                sessions={sessions as ListedSession[]}
                 currentSessionToken={session.session.token}
                 onChanged={refetch}
               />
@@ -221,20 +254,9 @@ export default function ProfilePage() {
           <Card>
             <CardContent>
               <AccountLinking
-                currentAccounts={nonCredentialAccounts}
+                currentAccounts={nonCredentialAccounts as LinkedAccount[]}
                 onChanged={refetch}
               />
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="danger">
-          <Card className="border border-destructive">
-            <CardHeader>
-              <CardTitle className="text-destructive">Danger Zone</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <AccountDeletion />
             </CardContent>
           </Card>
         </TabsContent>

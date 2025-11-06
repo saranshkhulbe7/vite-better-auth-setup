@@ -4,6 +4,7 @@ import {
   twoFactorClient,
   adminClient,
   organizationClient,
+  siweClient,
 } from "better-auth/client/plugins";
 import { ac, admin, user } from "@/components/auth/permissions";
 
@@ -22,6 +23,7 @@ export const externalAuthClient = createAuthClient({
         window.location.href = "/auth/2fa";
       },
     }),
+    siweClient(),
     adminClient({
       ac,
       roles: { admin, user },

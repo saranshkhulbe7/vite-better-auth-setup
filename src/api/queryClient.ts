@@ -1,11 +1,10 @@
+import { BACKEND_BASE_URL } from "@/constants";
 import { appToast } from "@/utils/toast";
 import { QueryClient, QueryFunctionContext } from "@tanstack/react-query";
 import axios from "axios";
 
-export const BASE_URL = import.meta.env.VITE_BACKEND_URL || "";
-
 const apiInstance = axios.create({
-  baseURL: BASE_URL,
+  baseURL: BACKEND_BASE_URL,
   withCredentials: true,
 });
 

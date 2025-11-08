@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { LoadingSwap } from "@/components/ui/loading-swap";
 import { externalAuthClient } from "@/lib/auth/auth-client";
 import { appToast } from "@/utils/toast";
+import { CLIENT_APP_BASE_URL } from "@/constants";
 
 const signUpSchema = z.object({
   name: z.string().trim().min(1),
@@ -42,7 +43,7 @@ export function SignUpTab({
 
   async function handleSignUp(data: SignUpForm) {
     const res = await externalAuthClient.signUp.email(
-      { ...data, callbackURL: "http://localhost:5173" },
+      { ...data, callbackURL: `${CLIENT_APP_BASE_URL}` },
       {
         onError: (error) => {
           appToast.error(error.error.message || "Failed to sign up");

@@ -1,5 +1,6 @@
 import { useQuery, UseQueryOptions } from "@tanstack/react-query";
-import apiInstance, { BASE_URL } from "../api/queryClient";
+import apiInstance from "../api/queryClient";
+import { BACKEND_BASE_URL } from "@/constants";
 // import { trimUrl } from "@/utils/formatter"; // not needed for the key
 
 export const useApiQuery = (
@@ -12,7 +13,7 @@ export const useApiQuery = (
     // 👇 include full route (WITH ?page=…&pageSize=…) so key changes when page changes
     queryKey: ["GET", route],
     queryFn: async () => {
-      const response = await apiInstance.get(`${BASE_URL}${route}`);
+      const response = await apiInstance.get(`${BACKEND_BASE_URL}${route}`);
       return response;
     },
     // if you usually want this behavior, set defaults here;

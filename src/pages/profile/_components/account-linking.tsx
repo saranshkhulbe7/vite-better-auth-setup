@@ -1,5 +1,6 @@
 import { BetterAuthActionButton } from "@/components/auth/better-auth-action-button";
 import { Card, CardContent } from "@/components/ui/card";
+import { CLIENT_APP_BASE_URL } from "@/constants";
 import { externalAuthClient } from "@/lib/auth/auth-client";
 import {
   SUPPORTED_OAUTH_PROVIDER_DETAILS,
@@ -89,7 +90,10 @@ function AccountCard({
 
   function linkAccount() {
     return externalAuthClient.linkSocial(
-      { provider, callbackURL: "http://localhost:5173/profile?tab=accounts" },
+      {
+        provider,
+        callbackURL: `${CLIENT_APP_BASE_URL}/profile?tab=accounts`,
+      },
       { onSuccess: () => onChanged?.() }
     );
   }

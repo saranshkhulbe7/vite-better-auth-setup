@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { LoadingSwap } from "@/components/ui/loading-swap";
 import { externalAuthClient } from "@/lib/auth/auth-client";
 import { appToast } from "@/utils/toast";
+import { CLIENT_APP_BASE_URL } from "@/constants";
 
 const forgotPasswordSchema = z.object({
   email: z.email().min(1),
@@ -39,7 +40,7 @@ export function ForgotPassword({
     await externalAuthClient.requestPasswordReset(
       {
         ...data,
-        redirectTo: "http://localhost:5173/auth/reset-password",
+        redirectTo: `${CLIENT_APP_BASE_URL}/auth/reset-password`,
       },
       {
         onError: (error) => {

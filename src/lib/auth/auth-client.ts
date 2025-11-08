@@ -7,10 +7,10 @@ import {
   siweClient,
 } from "better-auth/client/plugins";
 import { ac, admin, user } from "@/components/auth/permissions";
+import { BACKEND_BASE_URL } from "@/constants";
 
 // Prefer env; fallback to local dev default
-const BASE =
-  import.meta.env.VITE_AUTH_EXT_BASE ?? "http://localhost:4000/api/auth-ext";
+const BASE = `${BACKEND_BASE_URL}/api/auth-ext`;
 
 export const externalAuthClient = createAuthClient({
   baseURL: BASE,

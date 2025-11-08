@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { LoadingSwap } from "@/components/ui/loading-swap";
 import { toast } from "sonner";
 import { externalAuthClient } from "@/lib/auth/auth-client";
+import { CLIENT_APP_BASE_URL } from "@/constants";
 
 const profileUpdateSchema = z.object({
   name: z.string().min(1),
@@ -50,7 +51,7 @@ export function ProfileUpdateForm({
       promises.push(
         externalAuthClient.changeEmail({
           newEmail: data.email,
-          callbackURL: "http://localhost:5173/profile",
+          callbackURL: `${CLIENT_APP_BASE_URL}/profile`,
         })
       );
     }

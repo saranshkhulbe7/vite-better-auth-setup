@@ -55,7 +55,6 @@ export function SignInTab({
           appToast.error(error.error.message || "Failed to sign in");
         },
         onSuccess: () => {
-          appToast.success("User logged in");
           navigate("/");
         },
       }
